@@ -57,3 +57,8 @@ not expose the M0+ `ICSCR.HSI_FS` selector, so the runtime preserves their reset
 clock configuration and initially reports the vendor-defined 8 MHz reset
 frequency. Custom clock HALs must update TinyGo's internal clock state, then
 reconfigure SysTick and frequency-dependent peripherals.
+
+The separately authored [`bleriot-py32f403`](../../targets/bleriot-py32f403.md)
+board opts into a verified 12 MHz HSE/72 MHz PLL profile, a TIM2 microsecond
+runtime, and native indexed-FIFO USB. These opt-in tags do not change generated
+family/density targets. USB support is compile-tested, not hardware-validated.
