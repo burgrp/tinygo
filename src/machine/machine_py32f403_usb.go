@@ -12,13 +12,12 @@ import (
 
 const NumberOfUSBEndpoints = 8
 
-// Development defaults only. The 1209:7071 allocation for Drake Consulting
-// s.r.o. is pending. Firmware can set the existing machine/usb identity globals.
+// Applications supply their USB identity through machine/usb.
 const (
-	usb_VID                 = uint16(0x1209)
-	usb_PID                 = uint16(0x7071)
-	usb_STRING_MANUFACTURER = "BleRiot"
-	usb_STRING_PRODUCT      = "BleRiot PY32F403 (development)"
+	usb_VID                 = uint16(0)
+	usb_PID                 = uint16(0)
+	usb_STRING_MANUFACTURER = "TinyGo"
+	usb_STRING_PRODUCT      = "PY32F403 USB device"
 )
 
 // F403 is an indexed FIFO controller, not STM32 PMA or OTG.

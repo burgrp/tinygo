@@ -11,6 +11,9 @@ import (
 // endpoint NUMBER, shared by IN and OUT: a bidirectional data EP is invalid.
 // Also reject layouts that the shared descriptor buffers cannot represent.
 func py32ValidateUSBDescriptor() {
+	if usbVendorID() == 0 {
+		panic("PY32F403 USB: set usb.VendorID before Configure")
+	}
 	if len(usbDescriptor.Device) != 18 || usbDescriptor.Device[0] != 18 ||
 		usbDescriptor.Device[1] != descriptor.TypeDevice ||
 		usbDescriptor.Device[7] != usb.EndpointPacketSize || usbDescriptor.Device[17] != 1 ||

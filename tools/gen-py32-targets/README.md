@@ -58,7 +58,35 @@ clock configuration and initially reports the vendor-defined 8 MHz reset
 frequency. Custom clock HALs must update TinyGo's internal clock state, then
 reconfigure SysTick and frequency-dependent peripherals.
 
-The separately authored [`bleriot-py32f403`](../../targets/bleriot-py32f403.md)
-board opts into a verified 12 MHz HSE/72 MHz PLL profile, a TIM2 microsecond
-runtime, and native indexed-FIFO USB. These opt-in tags do not change generated
-family/density targets. USB support is compile-tested, not hardware-validated.
+## PY32F403 native USB
+
+The `py32f403_usb` tag enables the native indexed-FIFO USB driver.
+Application-owned custom targets select its clock and timing profiles.
+The port defines no board pins or assigned USB identity.
+
+Set the `machine/usb` identity globals, descriptors, and endpoint handlers before
+calling `machine.USBDev.Configure`.
+The vendor ID must be nonzero.
+Each data endpoint has one shared 64-byte FIFO.
+Use different endpoint numbers for IN and OUT data.
+The driver supports control transfers and bulk/interrupt data endpoints.
+It does not enable CDC automatically.
+
+`SendUSBInPacket` copies one packet and returns false while its endpoint is busy.
+`DelayRxHandler` can retain an OUT packet until `AckUsbOutTransfer` releases it.
+USB callbacks run in interrupt context.
+Queue application work instead of processing it in the callback.
+Use `USBConfigurationGeneration` to discard work after reset or reconfiguration.
+
+The `py32f403_hse12_72mhz` profile selects a 12 MHz HSE and 72 MHz system clock.
+It supplies 48 MHz USB through PLL division.
+The `py32f403_highres` profile reserves 16-bit TIM2 for microsecond timing.
+Do not change TIM2 or mask interrupts for 65.536 ms or longer with this profile.
+Other PY32 targets retain their existing clock and timing behavior.
+
+USB support is compile-tested, not hardware-validated.
+The driver uses the documented USB clock/reset sequence from reference manual
+chapter 23 and the vendor SDK.
+Those sources do not specify a D+ attach pull-up control.
+Verify USB attachment, clock accuracy, enumeration, reset recovery, and transfer
+timing on the application hardware.
