@@ -80,11 +80,25 @@ Use `USBConfigurationGeneration` to discard work after reset or reconfiguration.
 
 The `py32f403_hse12_72mhz` profile selects a 12 MHz HSE and 72 MHz system clock.
 It supplies 48 MHz USB through PLL division.
+The `py32f403_hsi_72mhz` profile uses the internal 8 MHz HSI and a PLL multiplier
+of nine. No external crystal is required.
+With that profile, the USB driver selects the separate HSI48 clock.
+The clock calibration controller trims HSI48 against 1 kHz USB start-of-frame
+packets. Calibration starts when those packets arrive, not before USB is enabled.
+The CPU clock remains derived from HSI8 and is not synchronized to USB.
+
+The reference manual's clock diagram and Puya's `LL_RCC_PLLSOURCE_HSI_DIV1`
+definition specify the HSI input. This conflicts with the reserved entry in the
+manual's PLLSRC register table.
+The [vendor RCC header](https://github.com/OpenPuya/PY32F4xx_Firmware/blob/982757404a416dd1e0fde921750d61167aed09ee/Drivers/PY32F403_HAL_Driver/Inc/py32f403_ll_rcc.h#L411-L415)
+defines HSI without division as a PLL source.
 The `py32f403_highres` profile reserves 16-bit TIM2 for microsecond timing.
 Do not change TIM2 or mask interrupts for 65.536 ms or longer with this profile.
 Other PY32 targets retain their existing clock and timing behavior.
 
-USB support is compile-tested, not hardware-validated.
+The internal-RC path passed USB enumeration and application bulk-command tests
+on one PY32F403 device.
+This does not validate all USB states, environmental clock accuracy, or sustained traffic.
 The driver uses the documented USB clock/reset sequence from reference manual
 chapter 23 and the vendor SDK.
 Those sources do not specify a D+ attach pull-up control.
